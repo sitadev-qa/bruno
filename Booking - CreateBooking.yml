@@ -1,0 +1,32 @@
+info:
+  name: Booking - CreateBooking
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseURL}}/booking"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+          "firstname": "{{$randomFirstName}}",
+          "lastname": "{{$randomLastName}}",
+          "totalprice": 123,
+          "depositpaid": true,
+          "bookingdates": {
+              "checkin": "2018-01-01",
+              "checkout": "2019-01-01"
+          },
+          "additionalneeds": "Breakfast"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

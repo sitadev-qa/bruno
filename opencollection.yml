@@ -1,0 +1,32 @@
+opencollection: 1.0.0
+
+info:
+  name: Restful Booker API
+config:
+  proxy:
+    inherit: true
+    config:
+      protocol: http
+      hostname: ""
+      port: ""
+      auth:
+        username: ""
+        password: ""
+      bypassProxy: ""
+
+request:
+  variables:
+    - name: baseURL
+      value: https://restful-booker.herokuapp.com
+    - name: username
+      value: admin
+    - name: password
+      value: password123
+    - name: phoneNumber
+      value: ""
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git

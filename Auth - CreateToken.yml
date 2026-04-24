@@ -1,0 +1,204 @@
+info:
+  name: Auth - CreateToken
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{baseURL}}/auth"
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+          "username": "{{username}}",
+          "password": "{{password}}"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: before-request
+      code: |-
+        console.log('I am in Pre Request')
+        var username = bru.getCollectionVar("username");
+        console.log(username)
+        function getRandomPhoneNumber() {
+            let number = '';
+            for (let i = 0; i < 10; i++) {
+                number += Math.floor(Math.random() * 10);
+            }
+            return number;
+        }
+    - type: after-response
+      code: "console.log('I am in post response')\r
+
+        \r
+
+        // Parse response JSON safely\r
+
+        let responseJson;\r
+
+        try {\r
+
+        \    responseJson = res.getBody();\r
+
+        } catch (e) {\r
+
+        \    responseJson = null;\r
+
+        }\r
+
+        \r
+
+        // 1. Status Code Validation\r
+
+        test(\"Status code is 200\", function () {\r
+
+        \    expect(res.getStatus()).to.equal(200);\r
+
+        });\r
+
+        \r
+
+        // 2. Response Time Check\r
+
+        test(\"Response time is less than 2 seconds\", function () {\r
+
+        \    expect(res.getResponseTime()).to.be.below(2000);\r
+
+        });\r
+
+        \r
+
+        // 3. Response Content-Type Header\r
+
+        test(\"Content-Type is application/json\", function () {\r
+
+        \    expect(res.getHeaders()).to.have.property(\"Content-Type\".toLowerCase());\r
+
+        \    expect(res.getHeader(\"Content-Type\")).to.include(\"application/json\");\r
+
+        });\r
+
+        \r
+
+        // 4. Response Body is not empty\r
+
+        test(\"Response body is not empty\", function () {\r
+
+        \    expect(JSON.stringify(res.getBody())).to.not.be.empty;\r
+
+        });\r
+
+        \r
+
+        // 5. Response is valid JSON\r
+
+        test(\"Response is valid JSON\", function () {\r
+
+        \    expect(responseJson).to.be.an(\"object\");\r
+
+        });\r
+
+        \r
+
+        // 6. Token field exists\r
+
+        test(\"Response contains token\", function () {\r
+
+        \    expect(responseJson).to.have.property(\"token\");\r
+
+        });\r
+
+        \r
+
+        // 7. Token is a string\r
+
+        test(\"Token is a string\", function () {\r
+
+        \    expect(responseJson.token).to.be.a(\"string\");\r
+
+        });\r
+
+        \r
+
+        // 8. Token is not empty\r
+
+        test(\"Token is not empty\", function () {\r
+
+        \    expect(responseJson.token).to.not.be.empty;\r
+
+        });\r
+
+        \r
+
+        // 9. Token length validation (optional but useful)\r
+
+        test(\"Token length is valid\", function () {\r
+
+        \    expect(responseJson.token.length).to.be.above(5);\r
+
+        });\r
+
+        \r
+
+        // 10. Save token to environment variable\r
+
+        test(\"Save token to environment\", function () {\r
+
+        \    if (responseJson && responseJson.token) {\r
+
+        \        bru.setEnvVar(\"authToken\", responseJson.token);\r
+
+        \    }\r
+
+        });\r
+
+        \r
+
+        // 11. Negative assertion - no unexpected keys\r
+
+        test(\"No unexpected properties in response\", function () {\r
+
+        \    const allowedKeys = [\"token\"];\r
+
+        \    const actualKeys = Object.keys(responseJson || {});\r
+
+        \r
+
+        \    actualKeys.forEach(key => {\r
+
+        \        expect(allowedKeys).to.include(key);\r
+
+        \    });\r
+
+        });\r
+
+        \r
+
+        // 12. Validate response size\r
+
+        test(\"Response size is reasonable\", function () {\r
+
+        \    expect(res.getSize().body).to.be.below(1024);\r
+
+        });\r
+
+        \r
+
+        // 13. Status text check\r
+
+        test(\"Status message is OK\", function () {\r
+
+        \    expect(res.statusText).to.eql(\"OK\");\r
+
+        });"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
